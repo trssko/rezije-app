@@ -1,7 +1,7 @@
 INSERT INTO korisnik (email, lozinka_hash, ime, prezime, sprat) VALUES
-    ('elvir@rezije.ba', '$2a$10$abcdefghijklmnopqrstuuVzS7QwF8y2Nn6xGZ9Y1s0mR3pQe6Kfa', 'Elvir', 'Hodžić', 'Prizemlje'),
-    ('emir@rezije.ba', '$2a$10$abcdefghijklmnopqrstuuVzS7QwF8y2Nn6xGZ9Y1s0mR3pQe6Kfa', 'Emir', 'Kovač', '1. sprat'),
-    ('edin@rezije.ba', '$2a$10$abcdefghijklmnopqrstuuVzS7QwF8y2Nn6xGZ9Y1s0mR3pQe6Kfa', 'Edin', 'Delić', '2. sprat');
+    ('elvir@rezije.ba', '$2a$10$6HTSvUPtKj4224NCJff9QeXilxiXgXWUZfx/1/eeBeuRjzeATa4G6', 'Elvir', 'Hodžić', 'Prizemlje'),
+    ('emir@rezije.ba', '$2a$10$6HTSvUPtKj4224NCJff9QeXilxiXgXWUZfx/1/eeBeuRjzeATa4G6', 'Emir', 'Kovač', '1. sprat'),
+    ('edin@rezije.ba', '$2a$10$6HTSvUPtKj4224NCJff9QeXilxiXgXWUZfx/1/eeBeuRjzeATa4G6', 'Edin', 'Delić', '2. sprat');
 
 INSERT INTO kategorija (naziv) VALUES
     ('Struja'),

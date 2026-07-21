@@ -126,13 +126,15 @@ Kategorije nisu trajno vezane za osobu — bilo koji ukućanin bira kategoriju,
 iznos i osobu kojoj šalje zaduženje (npr. kroz wizard u aplikaciji), pa se
 odgovornost može mijenjati iz mjeseca u mjesec.
 
-Demo nalozi (lozinke još nisu funkcionalne dok se ne doda auth sloj):
+Demo nalozi (svi imaju istu lozinku, samo za lokalni razvoj/testiranje):
 
-| Email            | Sprat     |
-| ---------------- | --------- |
-| `elvir@rezije.ba` | Prizemlje |
-| `emir@rezije.ba`  | 1. sprat  |
-| `edin@rezije.ba`  | 2. sprat  |
+| Email             | Sprat     | Lozinka       |
+| ----------------- | --------- | ------------- |
+| `elvir@rezije.ba` | Prizemlje | `lozinka123`  |
+| `emir@rezije.ba`  | 1. sprat  | `lozinka123`  |
+| `edin@rezije.ba`  | 2. sprat  | `lozinka123`  |
+
+Novi korisnici se registruju preko `POST /api/auth/register`.
 
 ### Konfiguracija baze (backend)
 
