@@ -11,10 +11,12 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
+import ba.rezije.backend.security.JwtAuthenticationFilter;
+import ba.rezije.backend.security.JwtService;
 import ba.rezije.backend.security.SecurityConfig;
 
 @WebMvcTest(HealthController.class)
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, JwtAuthenticationFilter.class, JwtService.class})
 class HealthControllerTest {
 
     @Autowired
