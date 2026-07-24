@@ -66,3 +66,24 @@ export function login(data: LoginData): Promise<AuthResponse> {
 export function get<T>(path: string): Promise<T> {
   return request<T>(path)
 }
+
+export type Korisnik = {
+  id: number
+  email: string
+  ime: string
+  prezime: string
+  sprat: string
+}
+
+export type Kategorija = {
+  id: number
+  naziv: string
+}
+
+export function getKorisnici(): Promise<Korisnik[]> {
+  return get<Korisnik[]>('/api/korisnici')
+}
+
+export function getKategorije(): Promise<Kategorija[]> {
+  return get<Kategorija[]>('/api/kategorije')
+}

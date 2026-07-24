@@ -85,12 +85,19 @@ export default function RegisterPage() {
 
         <div>
           <label className="block text-sm font-medium text-slate-700">Sprat</label>
-          <input
-            type="text"
+          <select
+            required
             value={sprat}
             onChange={(e) => setSprat(e.target.value)}
             className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
-          />
+          >
+            <option value="" disabled>
+              Odaberi sprat
+            </option>
+            <option value="1. sprat">1. sprat</option>
+            <option value="2. sprat">2. sprat</option>
+            <option value="3. sprat">3. sprat</option>
+          </select>
         </div>
 
         <button
