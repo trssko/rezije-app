@@ -1,10 +1,13 @@
 package ba.rezije.backend.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +21,9 @@ import org.springframework.web.context.WebApplicationContext;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ba.rezije.backend.model.Kategorija;
+import ba.rezije.backend.model.Notifikacija;
 import ba.rezije.backend.repository.KategorijaRepository;
+import ba.rezije.backend.repository.NotifikacijaRepository;
 
 @SpringBootTest
 class TrosakControllerTest {
@@ -28,6 +33,9 @@ class TrosakControllerTest {
 
     @Autowired
     private KategorijaRepository kategorijaRepository;
+
+    @Autowired
+    private NotifikacijaRepository notifikacijaRepository;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -111,6 +119,66 @@ class TrosakControllerTest {
         mockMvc().perform(post("/api/troskovi")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void createTrosakStvaraNotifikaciju() throws Exception {
+        MockMvc mockMvc = mockMvc();
+        TestKorisnik kreirao = registerKorisnik(mockMvc, "posiljalac@rezije.ba");
+        TestKorisnik duguje = registerKorisnik(mockMvc, "primalac@rezije.ba");
+        Kategorija kategorija = sacuvajKategoriju("Test kategorija " + System.nanoTime());
+
+        String body = """
+                {"kategorijaId": %d, "iznos": 30.00, "mjesec": 6, "godina": 2026, "dugujeKorisnikId": %d, "poruka": "Molim uplati."}
+                """.formatted(kategorija.getId(), duguje.id());
+
+        mockMvc.perform(post("/api/troskovi")
+                        .header("Authorization", "Bearer " + kreirao.token())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk());
+
+        List<Notifikacija> notifikacije = notifikacijaRepository.findByPrimalacIdOrderByCreatedAtDesc(duguje.id());
+        assertThat(notifikacije).hasSize(1);
+        assertThat(notifikacije.get(0).getPosiljalac().getId()).isEqualTo(kreirao.id());
+        assertThat(notifikacije.get(0).getPoruka()).isEqualTo("Molim uplati.");
+        assertThat(notifikacije.get(0).isProcitano()).isFalse();
+    }
+
+    @Test
+    void listaVracaObjePerspektive() throws Exception {
+        MockMvc mockMvc = mockMvc();
+        TestKorisnik kreirao = registerKorisnik(mockMvc, "kreirao.lista@rezije.ba");
+        TestKorisnik duguje = registerKorisnik(mockMvc, "duguje.lista@rezije.ba");
+        Kategorija kategorija = sacuvajKategoriju("Test kategorija " + System.nanoTime());
+
+        String body = """
+                {"kategorijaId": %d, "iznos": 15.00, "mjesec": 6, "godina": 2026, "dugujeKorisnikId": %d}
+                """.formatted(kategorija.getId(), duguje.id());
+
+        mockMvc.perform(post("/api/troskovi")
+                        .header("Authorization", "Bearer " + kreirao.token())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/troskovi")
+                        .header("Authorization", "Bearer " + kreirao.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.dugujuMi", org.hamcrest.Matchers.hasSize(1)))
+                .andExpect(jsonPath("$.dugujem", org.hamcrest.Matchers.hasSize(0)));
+
+        mockMvc.perform(get("/api/troskovi")
+                        .header("Authorization", "Bearer " + duguje.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.dugujem", org.hamcrest.Matchers.hasSize(1)))
+                .andExpect(jsonPath("$.dugujuMi", org.hamcrest.Matchers.hasSize(0)));
+    }
+
+    @Test
+    void listaWithoutTokenReturnsUnauthorized() throws Exception {
+        mockMvc().perform(get("/api/troskovi"))
                 .andExpect(status().isUnauthorized());
     }
 }
