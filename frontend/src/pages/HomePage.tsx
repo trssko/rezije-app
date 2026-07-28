@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { getKategorije, getKorisnici } from '../api/client'
 import type { Kategorija, Korisnik } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
@@ -37,6 +38,13 @@ export default function HomePage() {
         </div>
 
         <p className="text-slate-600">Ulogovan si kao {auth?.ime}.</p>
+
+        <Link
+          to="/novi-trosak"
+          className="inline-block rounded bg-teal-700 px-4 py-2 text-sm text-white"
+        >
+          + Novo zaduženje
+        </Link>
 
         {loading && <p className="text-slate-500">Učitavanje...</p>}
         {error && <p className="text-red-600">{error}</p>}

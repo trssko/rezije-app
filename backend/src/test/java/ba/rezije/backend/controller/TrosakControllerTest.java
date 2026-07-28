@@ -2,6 +2,7 @@ package ba.rezije.backend.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -179,6 +180,58 @@ class TrosakControllerTest {
     @Test
     void listaWithoutTokenReturnsUnauthorized() throws Exception {
         mockMvc().perform(get("/api/troskovi"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    private Long kreirajTrosak(MockMvc mockMvc, String tokenKreirao, Long dugujeKorisnikId, Long kategorijaId) throws Exception {
+        String body = """
+                {"kategorijaId": %d, "iznos": 20.00, "mjesec": 6, "godina": 2026, "dugujeKorisnikId": %d}
+                """.formatted(kategorijaId, dugujeKorisnikId);
+
+        String response = mockMvc.perform(post("/api/troskovi")
+                        .header("Authorization", "Bearer " + tokenKreirao)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        return objectMapper.readTree(response).get("id").asLong();
+    }
+
+    @Test
+    void oznaciPlacenoOdStraneDuznikaVracaOk() throws Exception {
+        MockMvc mockMvc = mockMvc();
+        TestKorisnik kreirao = registerKorisnik(mockMvc, "kreirao.patch@rezije.ba");
+        TestKorisnik duguje = registerKorisnik(mockMvc, "duguje.patch@rezije.ba");
+        Kategorija kategorija = sacuvajKategoriju("Test kategorija " + System.nanoTime());
+
+        Long trosakId = kreirajTrosak(mockMvc, kreirao.token(), duguje.id(), kategorija.getId());
+
+        mockMvc.perform(patch("/api/troskovi/{id}", trosakId)
+                        .header("Authorization", "Bearer " + duguje.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.placeno").value(true));
+    }
+
+    @Test
+    void oznaciPlacenoOdStraneKreatoraVracaForbidden() throws Exception {
+        MockMvc mockMvc = mockMvc();
+        TestKorisnik kreirao = registerKorisnik(mockMvc, "kreirao.patch2@rezije.ba");
+        TestKorisnik duguje = registerKorisnik(mockMvc, "duguje.patch2@rezije.ba");
+        Kategorija kategorija = sacuvajKategoriju("Test kategorija " + System.nanoTime());
+
+        Long trosakId = kreirajTrosak(mockMvc, kreirao.token(), duguje.id(), kategorija.getId());
+
+        mockMvc.perform(patch("/api/troskovi/{id}", trosakId)
+                        .header("Authorization", "Bearer " + kreirao.token()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void oznaciPlacenoWithoutTokenReturnsUnauthorized() throws Exception {
+        mockMvc().perform(patch("/api/troskovi/{id}", 1))
                 .andExpect(status().isUnauthorized());
     }
 }

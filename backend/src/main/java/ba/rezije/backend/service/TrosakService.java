@@ -77,6 +77,20 @@ public class TrosakService {
         return toResponse(trosak);
     }
 
+    @Transactional
+    public TrosakResponse oznaciPlaceno(Long korisnikId, Long trosakId) {
+        Trosak trosak = trosakRepository.findById(trosakId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Trošak ne postoji."));
+
+        if (!trosak.getDugujeKorisnik().getId().equals(korisnikId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Samo osoba koja duguje može označiti plaćeno.");
+        }
+
+        trosak.setPlaceno(true);
+        trosak = trosakRepository.save(trosak);
+        return toResponse(trosak);
+    }
+
     @Transactional(readOnly = true)
     public TrosakListResponse listaZaKorisnika(Long korisnikId) {
         List<TrosakResponse> dugujem = trosakRepository.findByDugujeKorisnikIdOrderByGodinaDescMjesecDesc(korisnikId)

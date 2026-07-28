@@ -87,3 +87,31 @@ export function getKorisnici(): Promise<Korisnik[]> {
 export function getKategorije(): Promise<Kategorija[]> {
   return get<Kategorija[]>('/api/kategorije')
 }
+
+export type Trosak = {
+  id: number
+  kategorijaId: number
+  kategorijaNaziv: string
+  kreiraoKorisnikId: number
+  dugujeKorisnikId: number
+  iznos: number
+  mjesec: number
+  godina: number
+  placeno: boolean
+}
+
+export type NoviTrosakData = {
+  kategorijaId: number
+  iznos: number
+  mjesec: number
+  godina: number
+  dugujeKorisnikId: number
+  poruka?: string
+}
+
+export function createTrosak(data: NoviTrosakData): Promise<Trosak> {
+  return request<Trosak>('/api/troskovi', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  })
+}
