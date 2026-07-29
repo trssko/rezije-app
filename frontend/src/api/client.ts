@@ -115,3 +115,16 @@ export function createTrosak(data: NoviTrosakData): Promise<Trosak> {
     body: JSON.stringify(data),
   })
 }
+
+export type TrosakLista = {
+  dugujem: Trosak[]
+  dugujuMi: Trosak[]
+}
+
+export function getTroskovi(): Promise<TrosakLista> {
+  return get<TrosakLista>('/api/troskovi')
+}
+
+export function oznaciPlaceno(id: number): Promise<Trosak> {
+  return request<Trosak>(`/api/troskovi/${id}`, { method: 'PATCH' })
+}
